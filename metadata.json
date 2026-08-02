@@ -1,0 +1,6 @@
+{
+  "name": "TinyScientist",
+  "description": "A child-friendly science and health-literacy platform designed for elementary and middle-school children, parents, teachers, and volunteers. Tagline: Learn. Read. Discover. Grow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
