@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { LanguageProvider } from './context/LanguageContext';
 import { DataProvider } from './context/DataContext';
 import { Header } from './components/Header';
@@ -25,10 +26,50 @@ import { VideoPlayerModal } from './components/VideoPlayerModal';
 import { SearchModal } from './components/SearchModal';
 import { LegalPagesModal } from './components/LegalPagesModal';
 
-import { PageView, Activity, Experiment, Book, VideoAnswer } from './types';
+const pageToPath: Record<PageView, string> = {
+  home: '/',
+  activities: '/activities',
+  experiments: '/experiments',
+  books: '/books',
+  'library-finder': '/library-finder',
+  'ask-scientist': '/ask-a-scientist',
+  'for-parents': '/parents',
+  'for-volunteers': '/volunteers',
+  donate: '/donate',
+  'about-us': '/about',
+  'admin-dashboard': '/admin',
+};
+
+const pathToPage: Record<string, PageView> = Object.fromEntries(
+  Object.entries(pageToPath).map(([page, path]) => [path, page as PageView])
+);
 
 const AppContent: React.FC = () => {
-  const [activePage, setActivePage] = useState<PageView>('home');
+  const navigate = useNavigate();
+const location = useLocation();
+
+const activePage: PageView = pathToPage[location.pathname] ?? 'home';
+
+const setActivePage: React.Dispatch<React.SetStateAction<PageView>> = (value) => {
+  const nextPage =
+    typeof value === 'function'
+      ? value(activePage)
+      : value;
+
+  const nextPath = pageToPath[nextPage] ?? '/';
+
+  navigate(nextPath);
+};
+
+useEffect(() => {
+  window.scrollTo(0, 0);
+}, [location.pathname]);
+
+useEffect(() => {
+  if (!pathToPage[location.pathname]) {
+    navigate('/', { replace: true });
+  }
+}, [location.pathname, navigate]);
 
   // Modals state
   const [activeActivityModal, setActiveActivityModal] = useState<Activity | null>(null);
